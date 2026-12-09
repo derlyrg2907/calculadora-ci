@@ -25,6 +25,7 @@ jobs:
         run: python -m pytest
 
   docker:
+    needs: pruebas
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,3 +46,22 @@ jobs:
       - name: Apagar
         if: always()
         run: docker compose down -v
+
+  publicar:
+    # Publica la imagen de la API en GitHub Container Registry
+    needs: docker
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Iniciar sesion en GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construir y publicar la imagen
+        run: |
+          IMAGEN=ghcr.io/${{ github.repository_owner }}/calculadora-api
+          docker build -f app/Dockerfile -t $IMAGEN:sha-${GITHUB_SHA::7} -t $IMAGEN:latest .
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then docker tag $IMAGEN:latest $IMAGEN:${GITHUB_REF_NAME#v}; fi
+          docker push --all-tags $IMAGEN

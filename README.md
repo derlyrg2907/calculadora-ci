@@ -50,3 +50,4 @@ Operaciones disponibles: sumar, restar, multiplicar, dividir, potencia.
 ## Integracion continua
 
 GitHub Actions ejecuta las pruebas con pytest, construye las imagenes con `docker compose build`, levanta los contenedores y prueba la comunicacion en cada push y pull request.
+Demo de sustentacion en video.

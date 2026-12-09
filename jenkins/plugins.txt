@@ -1,0 +1,9 @@
+workflow-aggregator
+git
+docker-workflow
+junit
+configuration-as-code
+pipeline-graph-view
+credentials
+credentials-binding
+plain-credentials
